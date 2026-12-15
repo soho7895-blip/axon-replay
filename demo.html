@@ -10,4 +10,10 @@
 <source src="media/walkthrough.mp4" type="video/mp4">
 </video>
 <p><a href="index.html">Try the interactive demo</a> · <a href="examples/measured.html">Explore the local HTTP trace</a> · <a href="media/walkthrough.mp4">Download the captioned video</a></p>
+<h2>What would you ship?</h2>
+<p>At 550 ms the leader changes. At 834 ms the original leader returns, but dropping just one round can reverse the decision. At 900 ms the leader survives every one of the 24 checks. Those extra 66 ms buy a measurable margin in this synthetic example.</p>
+<h2>From a demo to a release check</h2>
+<p>We are targeting Bittensor subnet maintainers who review validator timeout changes. The free Python CLI turns one local trace into a portable pull request report. A maintainer can set a drift limit in CI without uploading miner responses.</p>
+<p>Our first pilot would invite three subnet teams to run one historical trace and review a proposed change with a second engineer. We will measure time to first report, repeat use and whether the evidence changes a decision. Our goals are a first report in 15 minutes and a second run from two teams.</p>
+<p><a href="https://github.com/soho7895-blip/axon-replay/blob/main/PITCH.md">Project proposal and pilot plan</a> · <a href="https://github.com/soho7895-blip/axon-replay">Source, SDK checks and limitations</a></p>
 </html>
