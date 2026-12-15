@@ -1,0 +1,11 @@
+{
+  "finney": {
+    "block": 9720476,
+    "mechid": 0,
+    "netuid": 1,
+    "uid_map_sha256": "5eb9c717e6e0c6080d51802aec4570729b89e9b8308e3352a33f728c3ec40233",
+    "verified_bindings": 256
+  },
+  "matched_vectors": 1006,
+  "sdk_version": "11.3.11"
+}

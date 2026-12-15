@@ -1,0 +1,16 @@
+.venv*/
+.env*
+.uv*/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.tmp/
+local/
+*.log
+*.webm
+*.whl
+*.tar.gz
+*.zip
+*.exe

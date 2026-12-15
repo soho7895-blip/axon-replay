@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Axon Replay · Deadline sensitivity</title>
+<style>
+:root{--paper:#f5f6f2;--ink:#182e33;--faint:#637476;--rule:#d6dedb;--a:#006c61;--mint:#e0f3eb;--rust:#97431d;--orange:#d76533;--amber:#fbe9d9;--mono:"Cascadia Mono",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 "Segoe UI Variable", "Segoe UI", "Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit}button{cursor:pointer;background:white;color:var(--ink);border:1px solid #bdc9c6;border-radius:6px;padding:8px 14px;font-size:13px;font-weight:600}button:hover{background:var(--mint);border-color:var(--a)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #168c85;outline-offset:3px}button:disabled{opacity:.55;cursor:default}.primary{background:var(--ink);color:white;border-color:var(--ink)}.primary:hover{background:var(--a)}button[aria-pressed=true]{color:var(--a);border-color:var(--a);background:var(--mint)}
+.wrap{width:min(1336px,93%);margin:auto}.flex,header .wrap,.title,.metrics,.head,.controls,.legend,.presets,.actions,.traceHead,.foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.between,header .wrap,.title,.head,.foot,.traceHead{justify-content:space-between}
+header{background:#fff;border-bottom:1px solid var(--rule)}header .wrap{min-height:62px;padding:8px 0}.brand{font-size:20px;letter-spacing:-.8px;font-weight:700;gap:9px}.brand span{font-size:13px;font-weight:500;letter-spacing:0;color:var(--faint);margin-left:10px;padding-left:16px;border-left:1px solid var(--rule)}
+.meta,.eyebrow,.status,.small,.mono,code{font-family:var(--mono)}.meta,.eyebrow,.status{font-size:12px;letter-spacing:.06em;text-transform:uppercase}.eyebrow,.small,.meta,.muted{color:var(--faint)}.meta{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.meta strong{color:var(--a)}
+.title{padding:22px 0 17px}.title h1{font-size:clamp(27px,3vw,38px);line-height:1.13;letter-spacing:-1.3px;margin:0 0 5px;font-weight:650}.title p,p{margin:0}.actions{gap:7px}.summary{background:var(--ink);color:#fff;border-radius:10px 10px 0 0;padding:20px 24px;display:grid;grid-template-columns:1.45fr 2fr;align-items:center;gap:22px}.status{color:#ffb688;font-weight:700}.status.pass{color:#7ce3bf}.summary h2{font-size:clamp(22px,2.1vw,30px);font-weight:580;line-height:1.15;letter-spacing:-.7px;margin:4px 0 0;overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:0}.metrics>div{padding-left:24px;border-left:1px solid #466064}.metrics b{font-size:26px;font-weight:600;letter-spacing:-.7px}.metrics span{display:block;font-size:13px;color:#c0d2d3}
+.grid{display:grid;grid-template-columns:1.13fr 1fr;border:1px solid var(--rule);border-top:none;background:white;border-radius:0 0 10px 10px}.chart,.ranking,.trace{padding:20px 24px;min-width:0}.chart{border-right:1px solid var(--rule)}.head{min-height:35px}.head h2,.trace h2{font-size:18px;line-height:1.15;letter-spacing:-.45px;margin:0;font-weight:650}.small{font-size:12px}.head output{font-size:20px;letter-spacing:-.6px;color:var(--a);font-weight:650}.legend{font-size:12px;gap:16px;color:var(--faint);margin:4px 0}.legend span{display:inline-flex;gap:6px;align-items:center}.key{display:inline-block;height:3px;width:14px}
+#plot{display:block;width:100%;height:auto;cursor:crosshair;max-height:215px}#plot text{font-family:var(--mono);font-size:12px;fill:#4e6466}#plot .plotLabel{fill:var(--a);font-weight:700}
+input[type=range]{accent-color:var(--a);height:18px;cursor:pointer;flex:1;min-width:90px;margin:0}.controls{margin:8px 0 14px;gap:8px}.controls button{width:28px;height:28px;padding:0;font-size:18px}.presets{gap:7px}.presets button{padding:7px 10px;font-size:12px}
+.tableWrap{overflow:auto;max-height:340px}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px}thead{position:sticky;top:0;z-index:1;background:white;color:var(--faint)}th{font-size:12px;font-weight:500;padding:10px 6px 8px}td{padding:10px 6px;border-top:1px solid #e2e8e5}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}td button{padding:1px 3px;border:0;background:transparent;color:var(--a);text-decoration:underline;text-underline-offset:3px}tbody tr{cursor:pointer}tbody tr:hover{background:#f5f9f7}tr.active{background:var(--mint)}tr.active td:first-child{box-shadow:inset 3px 0 0 var(--a)}.rank{font-size:12px;color:var(--faint)}.diff{font-size:12px;margin-left:5px}.up{color:var(--a)}.down{color:var(--rust)}.bar{display:inline-block;height:7px;width:clamp(35px,5vw,80px);margin-right:9px;background:#e2e8e5;vertical-align:middle}.bar i{display:block;height:100%;background:#8cacaa}.active .bar i{background:var(--a)}.hint{font-size:13px;color:#516467;margin-top:11px}
+.trace{border:1px solid var(--rule);background:white;margin-top:14px;border-radius:10px}.traceHead p{font-size:14px;color:#455b5d}.traceHead h2{margin-bottom:4px}#strip{display:flex;gap:4px;margin:16px 0 10px;overflow-x:auto;padding:4px}#strip button{min-width:28px;flex:1;border-radius:4px;border:1px solid transparent;background:var(--mint);color:var(--a);font:13px var(--mono);padding:9px 1px}#strip button.late{color:var(--rust);background:var(--amber)}#strip button.fail{background:#e4eaec;color:#52656a}#strip button[aria-pressed=true]{border:2px solid currentColor;padding:8px 0}#detail{font-size:13px;min-height:19px}.foot{font-size:12px;color:#506061;padding:14px 0 30px;word-break:break-word}.guide{padding:16px 20px;background:var(--mint);border:1px solid #9ec7bc;margin:0 0 14px;border-radius:8px}.guide[hidden]{display:none}.guide p{flex:1;min-width:230px;font-size:16px}.guide b{color:var(--a)}.guide button{white-space:nowrap}details{margin-top:14px;font-size:14px;color:#455b5d}summary{cursor:pointer;font-weight:600}details p{margin:8px 0}code{overflow-wrap:anywhere}
+@media(max-width:1050px){.summary{grid-template-columns:1fr 1.3fr}.metrics b{font-size:22px}.metrics>div{padding-left:10px}.chart,.ranking,.trace{padding:16px}.bar{display:none}.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:850px){.grid,.summary{grid-template-columns:1fr}.chart{border:0;border-bottom:1px solid var(--rule)}#plot{max-height:none}.summary{gap:16px;padding:16px}.metrics>div:first-child{padding-left:0;border-left:0}.traceHead{gap:6px}.brand span{display:none}.bar{display:inline-block}.title{padding-top:14px}.meta{gap:10px}.wrap{width:94%}}
+@media(max-width:520px){.metrics b{font-size:20px}.metrics span{font-size:11px}.metrics>div{padding-left:7px}.chart,.ranking,.trace{padding:13px 10px}.bar{display:none}td,th{padding:9px 4px}th{font-size:11px}table{font-size:13px}.title h1{font-size:26px}.meta{font-size:10px}.presets button{font-size:11px;padding:7px}.head h2{font-size:16px}.small{font-size:11px}}
+@media(prefers-reduced-motion:no-preference){button,tr{transition:background-color .15s}.chart,.ranking{animation:enter .3s ease-out}@keyframes enter{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="flex brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#006c61"/><path d="M5 17h5l4-10 5 18 3-8h5" stroke="#fff" fill="none" stroke-width="2.7" stroke-linejoin="round"/></svg>Axon Replay<span>Bittensor validator tools</span></div>
+<div id="metadata" class="meta"></div>
+</div></header>
+<main class="wrap">
+<div class="title"><div><h1>Deadline sensitivity</h1><p id="caption" class="muted"></p></div>
+<div class="actions"><button id="guideBtn">Guided demo</button><button id="export" class="primary">Export replay JSON ↓</button></div></div>
+<div id="guide" hidden class="guide flex"><b class="mono" id="step"></b><p id="instructions"></p><button id="next">Next →</button><button id="close">Close</button></div>
+<section class="summary" aria-live="polite">
+<div><div id="decision" class="status"></div><h2 id="finding"></h2></div>
+<div class="metrics"><div><span>Weight drift</span><b id="tv"></b></div><div><span>On time</span><b id="count"></b></div><div><span>Stable omissions</span><b id="stable"></b></div></div>
+</section>
+<div class="grid">
+<section class="chart">
+<div class="head"><h2>Mean reward by deadline</h2><output id="deadline" for="cutoff"></output></div>
+<div id="legend" class="legend"></div>
+<svg id="plot" viewBox="0 0 562 212" role="img" aria-label="Mean rewards across sampled millisecond deadlines"></svg>
+<div class="controls"><button id="prev" aria-label="Previous deadline">−</button><input id="cutoff" type="range" min="0" step="1" aria-label="Deadline in milliseconds"><button id="plus" aria-label="Next deadline">+</button></div>
+<div class="presets" id="presets"></div>
+</section>
+<section class="ranking">
+<div class="head"><h2>Miner ranking</h2><span id="versus" class="small"></span></div>
+<div class="tableWrap"><table aria-label="Scores by miner"><thead><tr><th>Rank</th><th>UID</th><th>Reward</th><th>On time</th><th>Share</th><th>u16</th></tr></thead><tbody id="miners"></tbody></table></div>
+<p id="policy" class="hint"></p>
+</section>
+</div>
+<section class="trace" id="trace">
+<div class="traceHead"><div><h2 id="traceTitle"></h2><p id="explain"></p></div>
+<div class="legend"><span><i class="key" style="background:#006c61"></i>On time</span><span><i class="key" style="background:#d76533"></i>Late</span><span><i class="key" style="background:#809294"></i>Failed</span></div></div>
+<div id="strip" aria-label="Choose a round"></div><div class="mono" id="detail"></div>
+</section>
+<details id="method"><summary>Scoring, assumptions and provenance</summary>
+<p>Every attempted round counts. Successful responses at or before the deadline earn the recorded quality. Late responses, errors and timeouts earn zero. Shares are each miner’s proportion of total reward. The u16 column previews the SDK’s max-upscale normalization before subnet-specific clipping or eligibility checks.</p>
+<p>Drift is half the sum of absolute share changes. A pass requires positive total reward, the original set of leaders and drift at or below the limit. First pass is the earliest whole millisecond satisfying both checks. A later deadline can fail again. The chart connects sampled points. Stable omissions counts how often the set of leaders survives dropping one entire round.</p>
+<p>These are local validator scores. Consensus, emissions and miner payments depend on additional inputs. Capture timeouts remain unknown beyond the original budget.</p>
+<p id="hash"></p>
+</details>
+<footer class="foot"><div id="info"></div><span>Offline report · No wallet or network access</span></footer>
+</main>
+<script type="application/json" id="data">{"report":{"attempts":24,"baseline_leaders":[11],"baseline_ms":150,"candidate_leaders":[3],"candidate_ms":60,"capture_ms":1000,"drift":0.5859031673623798,"errors":1,"first_pass_ms":93,"frames":[{"drift":null,"leaders":[],"miners":[{"on_time":0,"rank":null,"score":0.0,"share":null,"uid":3,"weight_u16":0},{"on_time":0,"rank":null,"score":0.0,"share":null,"uid":7,"weight_u16":0},{"on_time":0,"rank":null,"score":0.0,"share":null,"uid":11,"weight_u16":0}],"ms":1,"on_time":0,"passed":false,"stable_rounds":null},{"drift":0.7277716794731065,"leaders":[3],"miners":[{"on_time":5,"rank":1,"score":0.3875,"share":1.0,"uid":3,"weight_u16":65535},{"on_time":0,"rank":null,"score":0.0,"share":0.0,"uid":7,"weight_u16":0},{"on_time":0,"rank":null,"score":0.0,"share":0.0,"uid":11,"weight_u16":0}],"ms":33,"on_time":5,"passed":false,"stable_rounds":8},{"drift":0.5859031673623798,"leaders":[3],"miners":[{"on_time":8,"rank":1,"score":0.62,"share":0.8581314878892734,"uid":3,"weight_u16":65535},{"on_time":1,"rank":2,"score":0.1025,"share":0.14186851211072665,"uid":7,"weight_u16":10834},{"on_time":0,"rank":null,"score":0.0,"share":0.0,"uid":11,"weight_u16":0}],"ms":60,"on_time":9,"passed":false,"stable_rounds":8},{"drift":0.4127332601536773,"leaders":[3],"miners":[{"on_time":8,"rank":1,"score":0.62,"share":0.6019417475728155,"uid":3,"weight_u16":65535},{"on_time":4,"rank":2,"score":0.41,"share":0.39805825242718446,"uid":7,"weight_u16":43338},{"on_time":0,"rank":null,"score":0.0,"share":0.0,"uid":11,"weight_u16":0}],"ms":67,"on_time":12,"passed":false,"stable_rounds":8},{"drift":0.03194622311664024,"leaders":[11],"miners":[{"on_time":7,"rank":1,"score":0.8225,"share":0.38078703703703703,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.33217592592592593,"uid":7,"weight_u16":57169},{"on_time":8,"rank":3,"score":0.62,"share":0.28703703703703703,"uid":3,"weight_u16":49400}],"ms":93,"on_time":22,"passed":true,"stable_rounds":7},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":100,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":133,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":150,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":167,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":200,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":233,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":267,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":300,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":333,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":367,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":400,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":433,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":467,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":500,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":533,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":567,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":600,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":633,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":667,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":700,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":733,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":767,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":800,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":833,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":867,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":900,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":933,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":967,"on_time":23,"passed":true,"stable_rounds":8},{"drift":0.0,"leaders":[11],"miners":[{"on_time":8,"rank":1,"score":0.94,"share":0.4127332601536773,"uid":11,"weight_u16":65535},{"on_time":7,"rank":2,"score":0.7175,"share":0.3150384193194292,"uid":7,"weight_u16":50023},{"on_time":8,"rank":3,"score":0.62,"share":0.2722283205268935,"uid":3,"weight_u16":43225}],"ms":1000,"on_time":23,"passed":true,"stable_rounds":8}],"input_sha256":"f7eb297f0c86b8f99c828014ff622f892b9e7815631d6bfaab042963dba52dd4","limit_bp":500,"mechid":0,"netuid":1,"passed":false,"rounds":8,"schema":"axon-replay/report-v1","source":"loopback","timeouts":0,"version":"0.1.0"},"trace":{"budget_ms":1000,"mechid":0,"netuid":1,"rounds":[{"attempts":[{"peer":"3e70728a8f38a8063520f548f585b108","ppm":620000,"state":"ok","uid":3,"us":17308},{"peer":"bfd146935a86c99ff9b8140becb78c60","ppm":820000,"state":"ok","uid":7,"us":69337},{"peer":"4a5cc49771e17a1723b223596a76c4ec","ppm":940000,"state":"ok","uid":11,"us":80634}],"block":1001,"id":1},{"attempts":[{"peer":"3e70728a8f38a8063520f548f585b108","ppm":620000,"state":"ok","uid":3,"us":43161},{"peer":"bfd146935a86c99ff9b8140becb78c60","ppm":0,"state":"error","uid":7,"us":null},{"peer":"4a5cc49771e17a1723b223596a76c4ec","ppm":940000,"state":"ok","uid":11,"us":92723}],"block":1002,"id":2},{"attempts":[{"peer":"3e70728a8f38a8063520f548f585b108","ppm":620000,"state":"ok","uid":3,"us":47486},{"peer":"bfd146935a86c99ff9b8140becb78c60","ppm":820000,"state":"ok","uid":7,"us":80695},{"peer":"4a5cc49771e17a1723b223596a76c4ec","ppm":940000,"state":"ok","uid":11,"us":86016}],"block":1003,"id":3},{"attempts":[{"peer":"3e70728a8f38a8063520f548f585b108","ppm":620000,"state":"ok","uid":3,"us":27113},{"peer":"bfd146935a86c99ff9b8140becb78c60","ppm":820000,"state":"ok","uid":7,"us":63873},{"peer":"4a5cc49771e17a1723b223596a76c4ec","ppm":940000,"state":"ok","uid":11,"us":92329}],"block":1004,"id":4},{"attempts":[{"peer":"3e70728a8f38a8063520f548f585b108","ppm":620000,"state":"ok","uid":3,"us":17075},{"peer":"bfd146935a86c99ff9b8140becb78c60","ppm":820000,"state":"ok","uid":7,"us":64010},{"peer":"4a5cc49771e17a1723b223596a76c4ec","ppm":940000,"state":"ok","uid":11,"us":93230}],"block":1005,"id":5},{"attempts":[{"peer":"3e70728a8f38a8063520f548f585b108","ppm":620000,"state":"ok","uid":3,"us":32970},{"peer":"bfd146935a86c99ff9b8140becb78c60","ppm":820000,"state":"ok","uid":7,"us":63894},{"peer":"4a5cc49771e17a1723b223596a76c4ec","ppm":940000,"state":"ok","uid":11,"us":92824}],"block":1006,"id":6},{"attempts":[{"peer":"3e70728a8f38a8063520f548f585b108","ppm":620000,"state":"ok","uid":3,"us":33347},{"peer":"bfd146935a86c99ff9b8140becb78c60","ppm":820000,"state":"ok","uid":7,"us":56136},{"peer":"4a5cc49771e17a1723b223596a76c4ec","ppm":940000,"state":"ok","uid":11,"us":85656}],"block":1007,"id":7},{"attempts":[{"peer":"3e70728a8f38a8063520f548f585b108","ppm":620000,"state":"ok","uid":3,"us":14013},{"peer":"bfd146935a86c99ff9b8140becb78c60","ppm":820000,"state":"ok","uid":7,"us":71222},{"peer":"4a5cc49771e17a1723b223596a76c4ec","ppm":940000,"state":"ok","uid":11,"us":78146}],"block":1008,"id":8}],"schema":"axon-replay/v1","source":"loopback"}}</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {report:r,trace:t}=JSON.parse($("data").textContent);
+const frames=r.frames, index=ms=>frames.findIndex(f=>f.ms===ms), base=frames[index(r.baseline_ms)];
+const byMiner=(f,uid)=>f.miners.find(m=>m.uid===uid);
+const pct=n=>n===null?"—":(100*n).toFixed(1)+"%";
+const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const names=a=>a.length>2?a.length+" tied miners":"UID "+a.join(" & ");
+const source={synthetic:"Synthetic trace",loopback:"Local HTTP trace",validator:"Validator trace"}[r.source];
+let selected=base.leaders[0], current=index(r.candidate_ms), trial=0, step=-1;
+$("metadata").innerHTML='<strong>'+source+'</strong> <span>SN '+r.netuid+' / M '+r.mechid+'</span> <span>'+r.rounds+' rounds</span>';
+$("caption").textContent=r.attempts+" matched attempts across "+base.miners.length+" miners · "+r.timeouts+" timeouts · "+r.errors+" errors";
+$("versus").textContent="vs "+base.ms+" ms baseline";
+$("policy").textContent="Pass requires the same leaders and ≤ "+(r.limit_bp/100).toFixed(2)+"% weight drift.";
+$("hash").textContent="Canonical trace SHA-256 · "+r.input_sha256;
+$("info").textContent="Axon Replay "+r.version+"   /   "+source+"   /   "+r.input_sha256.slice(0,16);
+$("cutoff").max=frames.length-1;
+for(const [label,ms] of [["Baseline",r.baseline_ms],["Candidate",r.candidate_ms],["First pass",r.first_pass_ms]]){
+ const b=document.createElement("button"); b.textContent=label+" "+ms+" ms";b.dataset.ms=ms;
+ b.onclick=()=>show(index(ms));$("presets").append(b);
+}
+function plot(f){
+ const x=ms=>38+508*ms/r.capture_ms, y=v=>12+171*(1-v);
+ const other=f.leaders.find(u=>u!==selected)??base.leaders.find(u=>u!==selected)??f.miners.find(m=>m.uid!==selected).uid;
+ let svg="";
+ for(const s of [0,.25,.5,.75,1]){
+  svg+='<line x1="38" x2="546" y1="'+y(s)+'" y2="'+y(s)+'" stroke="#dce4e2"/><text x="0" y="'+(y(s)+4)+'">'+s.toFixed(2)+'</text>';
+ }
+ const n=Math.min(5,r.capture_ms);
+ for(let i=0;i<=n;i++){
+  const ms=Math.round(i*r.capture_ms/n);
+  svg+='<text x="'+x(ms)+'" y="205" text-anchor="'+(i===n?'end':'middle')+'">'+ms+'</text>';
+ }
+ const drawn=base.miners.filter(m=>m.uid!==selected&&m.uid!==other).slice(0,12).map(m=>m.uid);
+ const color=u=>u===selected?"#007367":u===other?"#b65523":"#c2d0ce";
+ const legend=(u,label)=>'<span><i class="key" style="background:'+color(u)+'"></i>'+label+'</span>';
+ $("legend").innerHTML=legend(selected,"UID "+selected)+legend(other,"UID "+other)+(drawn.length?legend(-1,drawn.length+" peers"):"");
+ for(const uid of [...drawn,other,selected]){
+  const pts=frames.map(k=>x(k.ms)+","+y(byMiner(k,uid).score)).join(" ");
+  svg+='<polyline points="'+pts+'" fill="none" stroke="'+color(uid)+'" stroke-width="'+([selected,other].includes(uid)?3:1.5)+'" stroke-linejoin="round"/>';
+ }
+ svg+='<line x1="'+x(f.ms)+'" x2="'+x(f.ms)+'" y1="9" y2="184" stroke="#182e33" stroke-dasharray="4,4"/>';
+ for(const u of [other,selected])svg+='<circle cx="'+x(f.ms)+'" cy="'+y(byMiner(f,u).score)+'" r="5" fill="'+color(u)+'" stroke="white" stroke-width="2"/>';
+ $("plot").innerHTML=svg;
+}
+function evidence(f){
+ const rows=t.rounds.map(batch=>batch.attempts.find(a=>a.uid===selected));
+ const state=a=>a.state!=="ok"?"fail":a.us<=1000*f.ms?"ok":"late";
+ const successes=rows.filter(a=>state(a)==="ok").length;
+ const late=rows.filter(a=>state(a)==="late").length;
+ $("traceTitle").textContent="UID "+selected+"  /  Round evidence";
+ $("explain").textContent=successes+" on time, "+late+" late, "+(r.rounds-late-successes)+" failed at "+f.ms+" ms.";
+ const strip=$("strip");
+ if(trial<0)trial=Math.max(0,rows.findIndex(a=>state(a)==="late"));
+ strip.innerHTML=rows.map((a,i)=>'<button class="'+state(a)+'" data-pos="'+i+'" aria-label="Round '+t.rounds[i].id+' '+state(a)+'" aria-pressed="'+(i===trial)+'">'+t.rounds[i].id+'</button>').join("");
+ const row=rows[trial], result=state(row);
+ const timing=row.state==="ok"?(row.us/1000)+" ms · quality "+(row.ppm/1e6).toFixed(3):row.state;
+ $("detail").textContent="Round "+t.rounds[trial].id+" · block "+t.rounds[trial].block+" · "+timing+" · earned "+(result==="ok"?row.ppm/1e6:0).toFixed(3);
+}
+function show(i,move=true){
+ current=Math.min(frames.length-1,Math.max(0,i));
+ const f=frames[current];
+ if(move)trial=-1;
+ $("cutoff").value=current;$("cutoff").setAttribute("aria-valuetext",f.ms+" milliseconds");
+ $("prev").disabled=current===0;$("plus").disabled=current===frames.length-1;
+ $("deadline").value=f.ms+" ms";
+ $("decision").className="status "+(f.passed?"pass":"");
+ $("decision").textContent=(f.passed?"Pass":"Review")+"  /  "+f.ms+" ms";
+ $("finding").textContent=!f.leaders.length?"No positive reward":equal(base.leaders,f.leaders)?names(f.leaders)+(f.leaders.length>1?" share the lead":" stays ahead"):names(f.leaders)+(f.leaders.length>1?" share the lead":" takes the lead");
+ $("tv").textContent=pct(f.drift);$("count").textContent=f.on_time+" / "+r.attempts;
+ $("stable").textContent=f.stable_rounds===null?"—":f.stable_rounds+" / "+r.rounds;
+ for(const b of $("presets").children)b.setAttribute("aria-pressed",Number(b.dataset.ms)===f.ms);
+ $("miners").innerHTML=f.miners.map(m=>{
+  const prev=byMiner(base,m.uid).rank;
+  const diff=prev&&m.rank?prev-m.rank:0;
+  const mark=diff?'<span class="diff '+(diff>0?"up":"down")+'">'+(diff>0?"↑":"↓")+Math.abs(diff)+'</span>':'';
+  return '<tr class="'+(m.uid===selected?"active":"")+'" data-uid="'+m.uid+'"><td class="rank">'+(m.rank??"—")+mark+'</td><td><button aria-label="Inspect UID '+m.uid+'">'+m.uid+'</button></td><td><span class="bar"><i style="width:'+(100*m.score)+'%"></i></span>'+m.score.toFixed(3)+'</td><td>'+m.on_time+'/'+r.rounds+'</td><td>'+pct(m.share)+'</td><td class="mono">'+m.weight_u16+'</td></tr>';
+ }).join("");
+ plot(f);evidence(f);
+}
+$("cutoff").oninput=e=>show(Number(e.target.value));
+$("prev").onclick=()=>show(current-1);
+$("plus").onclick=()=>show(current+1);
+$("plot").onclick=e=>{
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($("plot").getScreenCTM().inverse());
+ const ms=(p.x-38)/508*r.capture_ms;
+ show(index(frames.reduce((best,f)=>Math.abs(f.ms-ms)<Math.abs(best.ms-ms)?f:best).ms));
+};
+$("miners").onclick=e=>{
+ const tr=e.target.closest("tr");if(!tr)return;
+ selected=Number(tr.dataset.uid);show(current);$("miners").querySelector(".active button").focus({preventScroll:true});
+};
+$("strip").onclick=e=>{
+ const button=e.target.closest("button");if(!button)return;
+ trial=Number(button.dataset.pos);evidence(frames[current]);$("strip").children[trial].focus({preventScroll:true});
+};
+$("export").onclick=()=>{
+ const record={report:r,inspected_ms:frames[current].ms,selected_uid:selected,trace:t};
+ const href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:"application/json"}));
+ const a=document.createElement("a");a.href=href;a.download="replay-"+r.input_sha256.slice(0,10)+".json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(href),2000);
+};
+function guide(n){
+ step=n;
+ if(step<0||step>=4){$("guide").hidden=true;return}
+ selected=base.leaders[0];
+ const c=frames[index(r.candidate_ms)],p=frames[index(r.first_pass_ms)];
+ const extra=byMiner(base,selected).on_time-byMiner(c,selected).on_time;
+ const notes=[
+  [base.ms,"Start at "+base.ms+" ms. "+names(base.leaders)+" led the recorded cohort. Each round includes the same miners."],
+  [c.ms,"Replay the same "+r.attempts+" attempts at "+c.ms+" ms. "+(c.leaders.length?"The leader set is now "+names(c.leaders)+".":"The policy leaves no positive reward.")],
+  [c.ms,"Inspect UID "+selected+" below. It has "+Math.abs(extra)+(extra<0?" more":" fewer")+" on-time responses than at baseline. Select a round to check its timing."],
+  [p.ms,"The earliest passing deadline is "+p.ms+" ms. Weight drift is "+pct(p.drift)+". Check the stable omissions count before adopting it."]
+ ];
+ const [ms,message]=notes[step];show(index(ms));
+ $("step").textContent=(step+1)+" / 4";$("instructions").textContent=message;
+ $("guide").hidden=false;$("next").textContent=step===3?"Finish":"Next →";
+}
+$("guideBtn").onclick=()=>guide(0);$("next").onclick=()=>guide(step+1);$("close").onclick=()=>guide(-1);
+show(current);
+</script>
+</body>
+</html>

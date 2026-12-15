@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "axon-replay"
+version = "0.1.0"
+description = "Offline deadline regression checks for Bittensor validators"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[project.optional-dependencies]
+sdk = ["bittensor==11.3.11", "httpx>=0.27,<1"]
+
+[project.scripts]
+axon-replay = "axon_replay.__main__:main"
+
+[tool.setuptools]
+packages = ["axon_replay"]
+
+[tool.setuptools.package-data]
+axon_replay = ["*.html"]
